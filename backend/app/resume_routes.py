@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from .resume import extract_skills, parse_pdf
 
 router = APIRouter(prefix="/api/v1/resumes", tags=["Resumes"])
-MAX_BYTES = 5 * 1024 * 1024
+from .services.pdf_parser import MAX_PDF_BYTES as MAX_BYTES
 
 
 class ResumeAnalysis(BaseModel):
@@ -28,9 +28,10 @@ def analyze_resume(file: UploadFile = File(...)):
             # Avoid exposing internal parser errors to clients.
             message = str(exc)
             if message not in {
-                "Invalid PDF signature.", "Encrypted PDFs are not supported.",
-                "PDF must contain between 1 and 30 pages.",
-                "No extractable text found. Scanned PDFs require OCR.",
+                "Expected a PDF document", "Password-protected PDFs are not supported",
+                "PDF must contain between 1 and 20 pages",
+                "No extractable text; scanned PDFs require OCR",
+                "PDF must be nonempty and no larger than 5 MiB",
             }:
                 message = "Unable to parse PDF."
             raise HTTPException(422, message) from exc
