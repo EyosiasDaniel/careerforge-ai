@@ -18,4 +18,12 @@ The response includes filename, page_count, normalized text, and recognized skil
 python -m pytest -q
 ```
 
-The endpoint accepts text-based PDFs up to 5 MiB and 30 pages. Scanned and encrypted PDFs are not supported. Skill extraction is dictionary-based and does not infer proficiency or context. Uploaded resumes are not intentionally persisted by the application; the API returns extracted personal text, so use synthetic resumes during development. Before public deployment, add authentication, request-body limits at the proxy, rate limiting and isolated PDF processing.
+The endpoint accepts text-based PDFs up to 5 MiB and 20 pages. Scanned and encrypted PDFs are not supported. PDF extraction uses PyMuPDF; Unicode NFKC normalization and whitespace cleanup precede skill recognition. Skill extraction is dictionary-based and does not infer proficiency or context. Uploaded resumes are not intentionally persisted by the application; the API returns extracted personal text, so use synthetic resumes during development. Before public deployment, add authentication, request-body limits at the proxy, rate limiting and isolated PDF processing.
+
+### Example response
+
+```json
+{"filename":"sample.pdf","page_count":1,"text":"Python and SQL","skills":["Python","SQL"]}
+```
+
+The parser, text cleaner and skill extractor are separate modules under `backend/app`. The tests generate synthetic PDFs in memory and cover invalid documents, size and page limits, and skill matching. PyMuPDF is dual-licensed under AGPL/commercial terms; review licensing before distributing or operating a proprietary service.
