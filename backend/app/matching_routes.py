@@ -2,6 +2,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field, field_validator
 
 from app.services.matching_service import calculate_match
+from app.services.skill_gap_service import analyze_skill_gap
+from app.services.career_analysis_service import analyze_career_match
 
 
 router = APIRouter(
@@ -33,3 +35,29 @@ def analyze_match(request: MatchRequest):
         request.resume_text,
         request.job_description
     )
+
+
+class SkillGapResponse(BaseModel):
+    resume_skills: list[str]
+    job_skills: list[str]
+    matching_skills: list[str]
+    missing_skills: list[str]
+    additional_skills: list[str]
+    skill_coverage: float | None = Field(ge=0, le=100)
+    total_job_skills: int
+    total_matching_skills: int
+
+
+class CareerAnalysisResponse(BaseModel):
+    semantic_match: MatchResponse
+    skill_gap: SkillGapResponse
+
+
+@router.post("/skill-gap", response_model=SkillGapResponse)
+def skill_gap(request: MatchRequest):
+    return analyze_skill_gap(request.resume_text, request.job_description)
+
+
+@router.post("/career-analysis", response_model=CareerAnalysisResponse)
+def career_analysis(request: MatchRequest):
+    return analyze_career_match(request.resume_text, request.job_description)
