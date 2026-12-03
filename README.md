@@ -55,3 +55,19 @@ Expected skill coverage is 62.5 (5 of 8 recognized job skills). Missing mentions
 The dictionary recognizes aliases, deduplicates mentions and uses set intersection and difference. It does not verify proficiency, distinguish mandatory from optional skills, handle negation reliably or recognize skills outside the dictionary. Missing mentions do not prove a person lacks a skill. Use the output for applicant self-assessment, not automated hiring decisions.
 
 No new dependencies are required. Run python -m pytest -v from backend; hybrid API tests mock model inference. Verify real inference through Swagger at /docs.
+
+## Day 6: Personalized learning roadmaps
+
+POST /api/v1/recommendations/roadmap accepts:
+
+```json
+{"resume_text":"Python, Java, SQL, FastAPI, Git and Machine Learning","job_description":"Python, SQL, FastAPI, Git, Machine Learning, Docker, AWS and PyTorch","hours_per_day":4,"days_per_week":5}
+```
+
+Expected ordered steps: Docker (15 hours), PyTorch (35 hours), AWS (30 hours). Total: 80 hours, 20 study days, 4 estimated weeks. Schedule inputs default to 4 hours/day and 5 days/week, with allowed ranges 1–8 hours and 1–7 days.
+
+The six-skill curated catalog supplies recommended prerequisites, topics, difficulty, project exercises and resource links. The engine recursively collects missing prerequisites, then selects ready skills by descending priority (5 * importance + 2 * direct planned dependents - difficulty rank), breaking ties alphabetically. Prerequisites always take precedence. Resume mentions are treated as presumed familiarity, not verified proficiency. The AWS Docker prerequisite is specific to the container deployment learning path, not a universal AWS requirement.
+
+Unsupported recognized missing skills are listed explicitly with partial status; no hours are estimated for them. Other statuses are ready, no_gaps_detected and no_job_skills_detected. The catalog is intentionally limited; estimates and weights are heuristic, not validated mastery times. Skills outside the extractor dictionary cannot be detected. Resource links are curated starting points, not live-verified courses. Cloud exercises may incur charges.
+
+No new dependencies or model inference are required for this endpoint. Run python -m pytest -v from backend and verify the example through Swagger /docs.
