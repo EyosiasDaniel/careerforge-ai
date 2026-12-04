@@ -71,3 +71,13 @@ The six-skill curated catalog supplies recommended prerequisites, topics, diffic
 Unsupported recognized missing skills are listed explicitly with partial status; no hours are estimated for them. Other statuses are ready, no_gaps_detected and no_job_skills_detected. The catalog is intentionally limited; estimates and weights are heuristic, not validated mastery times. Skills outside the extractor dictionary cannot be detected. Resource links are curated starting points, not live-verified courses. Cloud exercises may incur charges.
 
 No new dependencies or model inference are required for this endpoint. Run python -m pytest -v from backend and verify the example through Swagger /docs.
+
+## Day 7: Generative AI career advisor
+
+Install updated requirements in the existing virtual environment. Copy .env.example to .env at the repository root (do not overwrite an existing .env). Set OPENAI_API_KEY locally and choose OPENAI_MODEL (default gpt-4o-mini; use an available structured-output model). Never commit credentials. API billing is separate from ChatGPT subscriptions.
+
+POST /api/v1/advisor/analyze accepts the same JSON as the Day 6 roadmap endpoint. The response contains analysis, roadmap and advice (summary, strengths, priority_improvements, project_recommendations, next_steps, cautions). The deterministic metrics are returned unchanged. Only canonical skill labels, numeric metrics and curated roadmap data are sent to OpenAI; raw resume and job text are not sent. Derived data still leaves the application, so obtain user consent before real use. store=False disables response storage for retrieval, not all provider retention.
+
+The Responses API uses a Pydantic structured-output schema, 1500 output tokens, 30-second per-request timeout and at most one retry. Missing configuration or rate limits return 503, timeout 504, other provider errors or incomplete/refused/invalid outputs 502. No provider error details or secrets are returned. Existing endpoints work without an API key. Advice is generated and may be inaccurate; skill mentions do not establish proficiency. Do not use this for hiring decisions.
+
+Run python -m pytest -v from backend; advisor tests mock external inference and semantic matching where appropriate. For a live smoke test use synthetic resume/job text in Swagger /docs after setting credentials. This incurs API usage. Before public deployment add authentication, rate limits, spending controls, consent, monitoring and output safety evaluation. See https://developers.openai.com/api/docs/guides/structured-outputs and https://openai.com/api/pricing/.
