@@ -3,6 +3,8 @@ from .resume_routes import router as resume_router
 from .matching_routes import router as matching_router
 from .recommendation_routes import router as recommendation_router
 
+from .advisor_routes import router as advisor_router
+
 app = FastAPI(
     title="CareerForge AI",
     description="AI-powered career development platform",
@@ -12,6 +14,7 @@ app = FastAPI(
 app.include_router(resume_router)
 app.include_router(matching_router)
 app.include_router(recommendation_router)
+app.include_router(advisor_router)
 
 
 @app.get("/")
