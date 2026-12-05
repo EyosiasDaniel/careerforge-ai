@@ -81,3 +81,15 @@ POST /api/v1/advisor/analyze accepts the same JSON as the Day 6 roadmap endpoint
 The Responses API uses a Pydantic structured-output schema, 1500 output tokens, 30-second per-request timeout and at most one retry. Missing configuration or rate limits return 503, timeout 504, other provider errors or incomplete/refused/invalid outputs 502. No provider error details or secrets are returned. Existing endpoints work without an API key. Advice is generated and may be inaccurate; skill mentions do not establish proficiency. Do not use this for hiring decisions.
 
 Run python -m pytest -v from backend; advisor tests mock external inference and semantic matching where appropriate. For a live smoke test use synthetic resume/job text in Swagger /docs after setting credentials. This incurs API usage. Before public deployment add authentication, rate limits, spending controls, consent, monitoring and output safety evaluation. See https://developers.openai.com/api/docs/guides/structured-outputs and https://openai.com/api/pricing/.
+
+## Day 8: AI interview practice
+
+Uses the existing OpenAI configuration and shared structured-output adapter; no new dependencies.
+
+POST /api/v1/interviews/questions accepts resume_text, job_description, difficulty (beginner/intermediate/advanced), question_type (technical/behavioral/mixed), and count (1–5). Only recognized canonical skills and gap metrics are sent to the provider. Returns questions with category, skill and rubric. Mixed sets of two or more must contain both categories.
+
+POST /api/v1/interviews/evaluate accepts question, answer, difficulty, category (technical/behavioral), and consent_to_external_processing: true. Unlike question generation, evaluation sends the supplied question and answer text to OpenAI. Use synthetic data and do not include personal, confidential or proprietary information. Consent is required but does not anonymize text.
+
+The model assigns four formative rubric scores (accuracy, relevance, clarity, completeness), each 0–5. Python validates the range and computes the equal-weight score as 5 times their sum (0–100). Feedback includes strengths, improvements and an illustrative sample answer. This is subjective practice feedback, not a validated hiring assessment or verification of experience. No interview session persistence yet.
+
+Question generation allows 2200 output tokens; evaluation allows 1500. Existing timeout, retry and provider error handling apply. Run python -m pytest -v from backend. Tests mock the LLM. Use Swagger for paid live smoke tests. Public deployment still requires authentication, rate limits, spending controls and privacy safeguards.
