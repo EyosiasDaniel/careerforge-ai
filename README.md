@@ -93,3 +93,16 @@ POST /api/v1/interviews/evaluate accepts question, answer, difficulty, category 
 The model assigns four formative rubric scores (accuracy, relevance, clarity, completeness), each 0–5. Python validates the range and computes the equal-weight score as 5 times their sum (0–100). Feedback includes strengths, improvements and an illustrative sample answer. This is subjective practice feedback, not a validated hiring assessment or verification of experience. No interview session persistence yet.
 
 Question generation allows 2200 output tokens; evaluation allows 1500. Existing timeout, retry and provider error handling apply. Run python -m pytest -v from backend. Tests mock the LLM. Use Swagger for paid live smoke tests. Public deployment still requires authentication, rate limits, spending controls and privacy safeguards.
+
+## Day 9: Local analysis history
+
+SQLite uses Python's standard library, so no additional dependencies are required. The database is created lazily at backend/careerforge.db (ignored by Git). Set the process environment variable CAREERFORGE_DB_PATH to override the location; the parent directory must exist.
+
+- POST /api/v1/history/analyses: accepts resume_text, job_description and consent_to_storage: true; computes and saves derived analysis, returning a UUID and UTC creation timestamp (201).
+- GET /api/v1/history/analyses: lists records newest first, with limit (1–100, default 20) and offset (default 0).
+- GET /api/v1/history/analyses/{record_id}: retrieves a saved record.
+- DELETE /api/v1/history/analyses/{record_id}: deletes a record (204); unknown IDs return 404.
+
+Raw resume and job text are not persisted. Existing matching endpoints remain stateless. Derived skills and scores may still be personal information. Deletion removes the logical record, not necessarily all disk remnants or backups. This is a single-user local prototype: no authentication, ownership isolation, encryption or migration framework yet. Do not expose these endpoints publicly. Use synthetic data and bind the development server to localhost. Future deployment requires authenticated ownership checks, retention controls and production database migrations.
+
+Run python -m pytest -v from backend. History tests use isolated temporary databases and mocked semantic inference. Live history calls use local embeddings, not paid OpenAI requests.
