@@ -106,3 +106,22 @@ SQLite uses Python's standard library, so no additional dependencies are require
 Raw resume and job text are not persisted. Existing matching endpoints remain stateless. Derived skills and scores may still be personal information. Deletion removes the logical record, not necessarily all disk remnants or backups. This is a single-user local prototype: no authentication, ownership isolation, encryption or migration framework yet. Do not expose these endpoints publicly. Use synthetic data and bind the development server to localhost. Future deployment requires authenticated ownership checks, retention controls and production database migrations.
 
 Run python -m pytest -v from backend. History tests use isolated temporary databases and mocked semantic inference. Live history calls use local embeddings, not paid OpenAI requests.
+
+## Day 10: React dashboard
+
+The frontend uses React, TypeScript and Vite. Use a supported Node.js LTS release (22 or 24) and npm. From the repository root, start the backend in one terminal with the existing virtual environment active:
+
+    python -m uvicorn app.main:app --app-dir backend --reload
+
+In a second terminal:
+
+    cd frontend
+    npm install
+    npm run build
+    npm run dev
+
+On Windows PowerShell use npm.cmd if npm.ps1 is blocked. Open http://127.0.0.1:5173. Vite proxies /api requests to the local FastAPI server, so no CORS changes or browser API keys are needed. Both servers bind to loopback. For production, configure a same-origin reverse proxy; the Vite dev server is not a production server.
+
+Smoke test: load the synthetic example, analyze it, verify matching/missing/additional skills and separate semantic and coverage metrics. Upload a synthetic text-based PDF, verify extracted text, and try an invalid file. Stop the backend and confirm a readable error. Resize the browser to a mobile width. Run npm run build to type-check and bundle. Commit the generated package-lock.json after successful installation to enable reproducible npm ci builds; it is not yet generated.
+
+This initial dashboard uses local resume parsing and semantic/skill analysis only. It does not persist inputs or invoke the paid LLM. Roadmaps, interview coaching and history UI are future work. No authentication or production deployment is included. Use synthetic data.
