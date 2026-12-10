@@ -131,3 +131,18 @@ This initial dashboard uses local resume parsing and semantic/skill analysis onl
 The existing dashboard now includes navigation for learning roadmaps, AI advice, interview practice and saved analysis history. All tools use the resume and job description above; generated results are snapshots. No new dependencies or backend changes. The advisor and interview tools require explicit UI consent and use paid OpenAI requests. Evaluation sends the selected question and answer to OpenAI; use synthetic data. History requires separate storage consent and supports save, list, pagination, view and confirmed deletion. History is local single-user only, not safe for public exposure. The displayed interview rubric is for practice; evaluation uses the backend's general four scoring criteria.
 
 Run npm run build and npm run dev in frontend with FastAPI running. Load the sample, generate a roadmap (80 hours at 4 hours/day, 5 days/week), save/view/delete a history record, and optionally test the paid advisor and interview flows with synthetic inputs. Verify consent disables paid actions, errors are visible and navigation works at mobile widths. Automated frontend tests and production deployment are not included yet.
+
+## Day 12: Portfolio MVP and local container deployment
+
+Architecture: React/TypeScript dashboard → FastAPI REST API → PDF parsing, canonical skill extraction, MiniLM embeddings/cosine similarity, dependency-aware roadmap, optional OpenAI structured advice/interview feedback, and opt-in SQLite history.
+
+The multi-stage Dockerfile builds the frontend and installs the CPU backend in a non-root container. Compose publishes only to localhost and keeps the database and model cache in a named volume. The API key is supplied at runtime from the local environment or Compose .env, never baked into the image. Baseline security headers prevent framing and MIME sniffing, suppress referrer information and discourage caching API responses. These are not a substitute for authentication, authorization, HTTPS, rate limiting, request-size controls, spending limits or a privacy review.
+
+Verification from repository root:
+- Activate the Python virtual environment, then run `cd backend` and `python -m pytest -v`.
+- From frontend, run `npm install`, `npm run test`, and `npm run build`. API contract tests use mocked fetch and no paid calls. Commit the generated package-lock.json if not already tracked.
+- With Docker Desktop running and local development servers stopped, run `docker compose up --build -d`, then `docker compose ps` and `docker compose logs --tail=50`.
+- Open http://127.0.0.1:8000/dashboard/ and test the synthetic example. API documentation remains at /docs. First inference may download model weights.
+- Stop with `docker compose down`; this preserves the named volume. Removing the volume destroys its saved data and model cache.
+
+The image build and live container smoke test must be verified locally. Dependency resolution requires network access; without a committed npm lock file the image falls back to npm install and is not fully reproducible. The container is a local portfolio demo, not a production deployment. PyMuPDF licensing must be reviewed before distribution. No validated hiring predictions are claimed.
