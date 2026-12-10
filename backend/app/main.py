@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+from pathlib import Path
+from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
 from .resume_routes import router as resume_router
 from .matching_routes import router as matching_router
 from .recommendation_routes import router as recommendation_router
@@ -14,6 +16,17 @@ app = FastAPI(
     description="AI-powered career development platform",
     version="0.1.0"
 )
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
 
 app.include_router(resume_router)
 app.include_router(matching_router)
@@ -38,3 +51,8 @@ def health_check():
         "status": "healthy",
         "service": "careerforge-backend"
     }
+
+
+static_dir = Path(__file__).resolve().parents[1] / "static"
+if static_dir.is_dir():
+    app.mount("/dashboard", StaticFiles(directory=static_dir, html=True), name="dashboard")
