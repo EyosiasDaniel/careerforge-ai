@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Workspace from './Workspace';
 import type { FormEvent, ChangeEvent } from 'react';
 import { analyzeCareer, uploadResume } from './api';
 import type { CareerAnalysis } from './api';
@@ -51,5 +52,6 @@ export default function App() {
       <div className="actions"><button type="submit">{busy ? 'Working…' : 'Analyze career match'}</button><button type="button" className="secondary" onClick={() => {setResume('Python, Java, SQL, FastAPI, Git and Machine Learning'); setJob('Python, SQL, FastAPI, Git, Machine Learning, Docker, AWS and PyTorch'); setResult(null); setError(''); setFileInfo('');}}>Load example</button></div>
     </fieldset><p className="muted">Use synthetic data. This screen uses local inference and does not save analysis history or call OpenAI.</p>{busy && <p role="status">Processing your request. First model loading may take a while.</p>}{error && <p role="alert" className="error">{error}</p>}</form>
     {result && <section className="panel" aria-live="polite"><h2>Your analysis</h2><div className="metrics"><Metric title="Semantic similarity" value={result.semantic_match.match_score}/><Metric title="Skill coverage" value={result.skill_gap.skill_coverage}/></div><div className="skill-grid"><Skills title="Matching skills" skills={result.skill_gap.matching_skills}/><Skills title="Missing skills" skills={result.skill_gap.missing_skills}/><Skills title="Additional skills" skills={result.skill_gap.additional_skills}/></div><p className="muted">Scores are heuristic learning aids, not hiring probabilities. Skill mentions do not prove proficiency.</p></section>}
+    <Workspace input={{resume_text:resume,job_description:job}} locked={busy}/>
     </main><footer>CareerForge AI · Career development prototype</footer></>;
 }
